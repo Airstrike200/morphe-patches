@@ -1,0 +1,25 @@
+name: Build CIB Pay Patch
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Build MPP
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sdkmanager "platforms;android-37" "build-tools;36.0.0"
+          chmod +x gradlew
+          ./gradlew :patches:buildAndroid -PincludeCibPay=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cibpay-patch
+          path: patches/build/libs/patches-*.mpp
