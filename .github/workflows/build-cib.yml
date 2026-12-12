@@ -9,14 +9,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
       - name: Build MPP
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          sdkmanager "platforms;android-37" "build-tools;36.0.0"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-37" "build-tools;36.0.0"
           chmod +x gradlew
           ./gradlew :patches:buildAndroid -PincludeCibPay=true
       - uses: actions/upload-artifact@v4
